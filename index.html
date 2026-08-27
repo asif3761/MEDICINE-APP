@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pharmacy POS">
+<meta name="theme-color" content="#0d6156">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Pharmacy POS</title>
+<style>
+:root{
+  --primary:#0d6156;
+  --primary-dark:#094943;
+  --accent:#c17f2a;
+  --bg:#f6f5f1;
+  --card:#ffffff;
+  --text:#1f2a28;
+  --text-light:#5c6b68;
+  --border:#e1e4e2;
+  --warning:#d97706;
+  --danger:#dc2626;
+  --success:#15803d;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Bengali",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;}
+button,input,select{font-family:inherit;font-size:15px;}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+h1{font-size:21px;margin:0 0 16px;letter-spacing:-.01em;}
+h2{font-size:15px;margin:0 0 10px;color:var(--text);font-weight:700;}
+a{color:var(--primary);}
+
+/* Nav */
+.nav{background:var(--primary);color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:10;}
+.nav-brand{font-weight:800;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:7px;}
+.nav-items{display:flex;gap:2px;flex-wrap:wrap;}
+.nav-item{background:transparent;border:none;color:#cfe6e1;padding:7px 11px;border-radius:7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:11px;min-width:54px;min-height:44px;justify-content:center;transition:background .15s;}
+.nav-item:hover{background:rgba(255,255,255,0.10);}
+.nav-item.active{background:rgba(255,255,255,0.20);color:#fff;font-weight:700;}
+.nav-icon{font-size:18px;line-height:1;}
+.nav-label{margin-top:2px;}
+.lang-toggle{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.35);color:#fff;padding:8px 13px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:700;white-space:nowrap;min-height:36px;}
+.lang-toggle:hover{background:rgba(255,255,255,0.28);}
+
+.main{max-width:920px;margin:0 auto;padding:18px 16px 70px;}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+.stat{border-left:4px solid var(--accent);border-radius:8px;}
+.stat.stat-warning{border-left-color:var(--warning);}
+.stat-label{font-size:11px;color:var(--text-light);text-transform:uppercase;letter-spacing:.06em;font-weight:600;}
+.stat-value{font-size:32px;font-weight:800;margin:4px 0 2px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+.stat-warning .stat-value{color:var(--warning);}
+.stat-sub{font-size:12px;color:var(--text-light);}
+
+.quick-actions{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap;}
+
+/* Buttons & inputs */
+.btn{border:none;border-radius:7px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,transform .05s;}
+.btn:active{transform:scale(0.98);}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-secondary{background:#eaf0ee;color:var(--text);}
+.btn-secondary:hover{background:#dde6e3;}
+.btn-block{width:100%;justify-content:center;margin-top:10px;}
+.btn-link{background:none;border:none;color:var(--primary);cursor:pointer;font-size:13px;padding:6px 0;text-decoration:underline;font-weight:600;}
+.file-btn{display:inline-flex;cursor:pointer;}
+.btn[disabled]{opacity:.55;cursor:not-allowed;}
+
+.search-input{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:7px;margin-bottom:12px;background:#fff;}
+.search-input:focus{border-color:var(--primary);}
+
+.section{margin-top:20px;}
+.list{display:flex;flex-direction:column;gap:8px;}
+.list-row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--border);padding:11px 14px;border-radius:8px;gap:10px;}
+.list-row.clickable{cursor:pointer;}
+.list-row.clickable:hover{border-color:var(--primary);}
+
+.badge{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;}
+.badge-danger{background:#fee2e2;color:var(--danger);}
+.badge-warning{background:#fef3c7;color:#92400e;}
+
+.empty,.empty-sm{color:var(--text-light);text-align:center;padding:26px 16px;font-size:14px;background:var(--card);border:1px dashed var(--border);border-radius:10px;}
+
+/* Stock rows */
+.stock-table{display:flex;flex-direction:column;gap:8px;}
+.stock-row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);padding:11px 14px;border-radius:8px;flex-wrap:wrap;}
+.row-danger{border-color:#f3b7b7;background:#fff8f8;}
+.stock-main{flex:1;min-width:130px;}
+.stock-name{font-weight:700;}
+.stock-meta{font-size:12px;color:var(--text-light);margin-top:1px;}
+.text-danger{color:var(--danger)!important;font-weight:700;}
+.text-warning{color:var(--warning)!important;font-weight:700;}
+.stock-qty{font-weight:800;min-width:56px;font-variant-numeric:tabular-nums;}
+.stock-price{min-width:74px;font-weight:700;font-variant-numeric:tabular-nums;}
+.stock-actions{display:flex;gap:4px;}
+.icon-btn{background:none;border:1px solid var(--border);border-radius:6px;padding:6px 9px;cursor:pointer;font-size:14px;line-height:1;}
+.icon-btn:hover{background:#f1f1ee;}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(20,25,24,.45);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px;}
+.modal{background:#fff;border-radius:14px;padding:22px;max-width:430px;width:100%;max-height:90vh;overflow:auto;}
+.modal label{display:block;font-size:12px;color:var(--text-light);margin-bottom:12px;font-weight:600;}
+.modal input,.modal select{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:7px;margin-top:5px;font-weight:400;color:var(--text);}
+.form-row{display:flex;gap:10px;}
+.form-row>label,.form-row>input{flex:1;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
+.hint{font-size:12px;color:var(--text-light);margin-top:7px;line-height:1.5;}
+
+/* Sell view */
+.sell-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start;}
+@media(max-width:800px){.sell-grid{grid-template-columns:1fr;}}
+select{padding:10px 11px;border:1px solid var(--border);border-radius:7px;width:100%;background:#fff;color:var(--text);}
+.search-results{border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-top:2px;}
+.search-result-row{display:flex;justify-content:space-between;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--border);gap:10px;}
+.search-result-row:last-child{border-bottom:none;}
+.search-result-row:hover{background:#eef6f4;}
+
+.cart-header{display:grid;grid-template-columns:1.6fr 46px 62px 50px 66px 26px;gap:6px;font-size:11px;color:var(--text-light);font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding-bottom:6px;border-bottom:2px solid var(--border);}
+.cart-row{display:grid;grid-template-columns:1.6fr 46px 62px 50px 66px 26px;gap:6px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.cart-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cart-qty,.cart-disc{width:100%;padding:5px 4px;border:1px solid var(--border);border-radius:5px;font-variant-numeric:tabular-nums;}
+.cart-price,.cart-line-total{font-variant-numeric:tabular-nums;}
+.cart-totals{margin-top:14px;text-align:right;font-size:14px;}
+.cart-totals div{margin-bottom:3px;}
+.cart-grand{font-size:19px;font-weight:800;color:var(--primary);margin-top:4px;font-variant-numeric:tabular-nums;}
+.cart-footer{display:flex;justify-content:space-between;align-items:center;margin-top:4px;}
+
+/* Invoice / print */
+.invoice-print{background:#fff;border:1px solid var(--border);border-radius:10px;padding:26px;max-width:520px;margin:0 auto;}
+.invoice-header{text-align:center;border-bottom:2px solid var(--border);padding-bottom:14px;margin-bottom:14px;}
+.invoice-header h2{font-size:19px;margin-bottom:4px;}
+.invoice-header div{font-size:12px;color:var(--text-light);}
+.invoice-party{margin-bottom:14px;font-size:13px;line-height:1.6;}
+.invoice-table{width:100%;border-collapse:collapse;font-size:13px;}
+.invoice-table th{text-align:left;padding:6px 4px;border-bottom:2px solid var(--border);font-size:11px;text-transform:uppercase;color:var(--text-light);}
+.invoice-table td{text-align:left;padding:7px 4px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;}
+.invoice-totals{margin-top:14px;text-align:right;font-size:13px;}
+.invoice-totals div{margin-bottom:3px;}
+.invoice-grand{font-size:19px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;}
+.invoice-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+.bt-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 0;}
+.bt-dot{width:8px;height:8px;border-radius:50%;background:#b7bdba;display:inline-block;}
+.bt-dot.on{background:var(--success);}
+
+.loading{padding:50px 16px;text-align:center;color:var(--text-light);}
+
+@media print{
+  body{background:#fff;}
+  .no-print{display:none!important;}
+  .main{padding:0;max-width:100%;}
+  .invoice-print{border:none;padding:0;max-width:100%;}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Loading…</div></div>
+
+<script>
+/* ---------- i18n ---------- */
+const I18N = {
+en: {
+  nav_home:'Home', nav_sell:'Sell', nav_stock:'Stock', nav_parties:'Parties', nav_history:'History', nav_settings:'Settings',
+  brand_default:'Pharmacy POS',
+  dash_title:'Dashboard', dash_today_sales:"Today's Sales", dash_invoices_suffix:'invoice(s)',
+  dash_low_stock:'Low Stock', dash_low_stock_sub:'at or below {n} units',
+  dash_expiry_watch:'Expiry Watch', dash_expiry_sub:'within 90 days',
+  dash_new_sale:'🧾 New Sale', dash_add_stock:'📦 Add Stock',
+  dash_low_stock_items:'⚠️ Low Stock Items', dash_expiry_watch_items:'⏳ Expiry Watch',
+  dash_left:'left', dash_expired:'Expired',
+  dash_no_products:'No products yet. Head to {link} to add your first item.', dash_stock_link:'Stock',
+  stock_title:'Stock', stock_add_product:'+ Add Product', stock_search_placeholder:'Search items…',
+  stock_none_found:'No products found.', stock_try_different:'Try a different search.',
+  stock_add_first:'Add your first item to get started.', stock_edit:'Edit', stock_delete:'Delete', stock_add_qty:'Add stock',
+  pf_title_edit:'Edit Product', pf_title_add:'Add Product', pf_name:'Name', pf_category:'Category (optional)',
+  pf_qty:'Quantity', pf_price:'Price', pf_cost:'Cost (optional)', pf_expiry:'Expiry (optional)', pf_cancel:'Cancel', pf_save:'Save',
+  pf_name_required:'Please enter a product name.', restock_prompt:'Add how many units to "{name}"? (current: {qty})',
+  restock_invalid:'Please enter a valid positive number.', delete_product_confirm:'Delete "{name}"? This can\'t be undone.',
+  party_title:'Parties', party_add:'+ Add Party', party_search_placeholder:'Search parties…',
+  party_none_found:'No parties found.', party_add_first:'Add your first party to get started.',
+  party_edit_title:'Edit Party', party_add_title:'Add Party', party_name:'Name', party_phone:'Phone number',
+  party_name_required:'Please enter a name.', delete_party_confirm:'Delete party "{name}"?',
+  sell_title:'New Sale', sell_party:'Party', sell_staff:'Staff', sell_select_staff:'Select staff…',
+  sell_no_staff_hint:'No staff added yet — add them in Settings.', sell_add_items:'Add Items',
+  sell_search_placeholder:'Search items to add…', sell_no_match:'No matching items.', sell_in_stock:'in stock',
+  sell_cart:'Cart', sell_cart_empty:'Cart is empty — search and tap an item to add it.', sell_clear_cart:'Clear cart',
+  sell_finalize:'✅ Finalize Sale', sell_walkin:'Walk-in / Select party…', sell_new_party:'+ New Party',
+  sell_save_select:'Save & Select', sell_party_name_ph:'Party name', sell_phone_ph:'Phone number',
+  cart_col_item:'Item', cart_col_qty:'Qty', cart_col_price:'Price', cart_col_disc:'Disc%', cart_col_total:'Total',
+  alert_party_name_required:'Please enter a party name.', alert_cart_empty:'Cart is empty.',
+  alert_select_staff:'Please select which staff member is making this sale.', confirm_clear_cart:'Clear the cart?',
+  confirm_insufficient_stock:'Only {avail} of "{name}" in stock, but selling {qty}. Continue anyway?',
+  inv_title:'Invoice History', inv_none_yet:'No invoices yet. Finalize a sale to see it here.',
+  inv_back:'← Back', inv_print:'🖨️ Print', inv_print_bt:'📶 Print via Bluetooth', inv_new_sale:'+ New Sale',
+  inv_number_prefix:'Invoice #', inv_party_label:'Party:', inv_phone_label:'Phone:', inv_staff_label:'Served by:',
+  inv_subtotal:'Subtotal:', inv_discount:'Discount:', inv_total:'Total:', inv_not_found:'Invoice not found.',
+  inv_thank_you:'Thank you!',
+  set_title:'Settings', set_pharmacy_name:'Pharmacy Name', set_low_stock_threshold:'Low Stock Alert Threshold',
+  set_low_stock_hint:'Products at or below this quantity are flagged as low stock.', set_currency:'Currency Symbol',
+  set_language:'Language', set_staff:'Staff', set_no_staff:'No staff added yet.', set_add:'Add', set_staff_name_ph:'Staff name',
+  set_backup_restore:'Backup & Restore', set_download_backup:'⬇️ Download Backup', set_restore_backup:'⬆️ Restore Backup',
+  set_backup_hint:'Use this to move your data to another device (e.g. from your PC to your phone), or as a safety copy.',
+  restore_confirm:'This will replace all current data with the backup. Continue?',
+  restore_error:"Could not read that file — please make sure it's a valid backup file.",
+  set_bt_title:'📶 Bluetooth Printer (beta)',
+  set_bt_hint:"Connects directly to some Bluetooth thermal receipt printers from Chrome or Edge (not supported on iPhone/Safari). Not all printers are compatible, and Bengali text may not print correctly on the printer's own font — the regular Print button works with any printer set up on your device and handles any language correctly.",
+  set_bt_connect:'🔗 Connect Printer', set_bt_disconnect:'Disconnect', set_bt_connected_to:'Connected: {name}', set_bt_not_connected:'Not connected',
+  bt_not_supported:"Bluetooth printing isn't supported in this browser. Try Chrome or Edge, or use the regular Print button instead.",
+  bt_connected_alert:'Connected to {name}.', bt_connect_failed:"Couldn't connect to that printer. Try the regular Print button instead.",
+  bt_incompatible:'"{name}" doesn\'t support direct printing from the browser. Try the regular Print button instead.',
+  bt_not_connected_prompt:'No Bluetooth printer connected yet. Connect one now?',
+  bt_print_failed:"Couldn't send the print job to the Bluetooth printer. Try the regular Print button instead.",
+  bt_print_sent:'Sent to Bluetooth printer.'
+},
+bn: {
+  nav_home:'হোম', nav_sell:'বিক্রয়', nav_stock:'স্টক', nav_parties:'পার্টি', nav_history:'ইতিহাস', nav_settings:'সেটিংস',
+  brand_default:'ফার্মেসি POS',
+  dash_title:'ড্যাশবোর্ড', dash_today_sales:'আজকের বিক্রয়', dash_invoices_suffix:'টি ইনভয়েস',
+  dash_low_stock:'কম স্টক', dash_low_stock_sub:'{n} ইউনিট বা তার কম',
+  dash_expiry_watch:'মেয়াদ সতর্কতা', dash_expiry_sub:'৯০ দিনের মধ্যে',
+  dash_new_sale:'🧾 নতুন বিক্রয়', dash_add_stock:'📦 স্টক যোগ করুন',
+  dash_low_stock_items:'⚠️ কম স্টক আইটেম', dash_expiry_watch_items:'⏳ মেয়াদ সতর্কতা',
+  dash_left:'বাকি', dash_expired:'মেয়াদ শেষ',
+  dash_no_products:'এখনো কোনো পণ্য নেই। প্রথম আইটেম যোগ করতে {link}-এ যান।', dash_stock_link:'স্টক',
+  stock_title:'স্টক', stock_add_product:'+ পণ্য যোগ করুন', stock_search_placeholder:'আইটেম খুঁজুন…',
+  stock_none_found:'কোনো পণ্য পাওয়া যায়নি।', stock_try_different:'ভিন্ন কিছু খুঁজে দেখুন।',
+  stock_add_first:'শুরু করতে আপনার প্রথম আইটেম যোগ করুন।', stock_edit:'সম্পাদনা', stock_delete:'মুছুন', stock_add_qty:'স্টক যোগ করুন',
+  pf_title_edit:'পণ্য সম্পাদনা', pf_title_add:'পণ্য যোগ করুন', pf_name:'নাম', pf_category:'ক্যাটাগরি (ঐচ্ছিক)',
+  pf_qty:'পরিমাণ', pf_price:'মূল্য', pf_cost:'খরচ (ঐচ্ছিক)', pf_expiry:'মেয়াদ উত্তীর্ণের তারিখ (ঐচ্ছিক)', pf_cancel:'বাতিল', pf_save:'সংরক্ষণ করুন',
+  pf_name_required:'দয়া করে একটি পণ্যের নাম লিখুন।', restock_prompt:'"{name}"-এ কত ইউনিট যোগ করবেন? (বর্তমান: {qty})',
+  restock_invalid:'দয়া করে সঠিক ধনাত্মক সংখ্যা লিখুন।', delete_product_confirm:'"{name}" মুছে ফেলবেন? এটি পূর্বাবস্থায় ফেরানো যাবে না।',
+  party_title:'পার্টি', party_add:'+ পার্টি যোগ করুন', party_search_placeholder:'পার্টি খুঁজুন…',
+  party_none_found:'কোনো পার্টি পাওয়া যায়নি।', party_add_first:'শুরু করতে আপনার প্রথম পার্টি যোগ করুন।',
+  party_edit_title:'পার্টি সম্পাদনা', party_add_title:'পার্টি যোগ করুন', party_name:'নাম', party_phone:'ফোন নম্বর',
+  party_name_required:'দয়া করে একটি নাম লিখুন।', delete_party_confirm:'"{name}" পার্টি মুছে ফেলবেন?',
+  sell_title:'নতুন বিক্রয়', sell_party:'পার্টি', sell_staff:'স্টাফ', sell_select_staff:'স্টাফ নির্বাচন করুন…',
+  sell_no_staff_hint:'এখনো কোনো স্টাফ যোগ করা হয়নি — সেটিংস থেকে যোগ করুন।', sell_add_items:'আইটেম যোগ করুন',
+  sell_search_placeholder:'যোগ করতে আইটেম খুঁজুন…', sell_no_match:'কোনো মিল পাওয়া যায়নি।', sell_in_stock:'স্টকে আছে',
+  sell_cart:'কার্ট', sell_cart_empty:'কার্ট খালি — আইটেম খুঁজে ট্যাপ করে যোগ করুন।', sell_clear_cart:'কার্ট খালি করুন',
+  sell_finalize:'✅ বিক্রয় চূড়ান্ত করুন', sell_walkin:'ওয়াক-ইন / পার্টি নির্বাচন করুন…', sell_new_party:'+ নতুন পার্টি',
+  sell_save_select:'সংরক্ষণ ও নির্বাচন', sell_party_name_ph:'পার্টির নাম', sell_phone_ph:'ফোন নম্বর',
+  cart_col_item:'আইটেম', cart_col_qty:'পরিমাণ', cart_col_price:'মূল্য', cart_col_disc:'ছাড়%', cart_col_total:'মোট',
+  alert_party_name_required:'দয়া করে পার্টির নাম লিখুন।', alert_cart_empty:'কার্ট খালি।',
+  alert_select_staff:'এই বিক্রয়টি কোন স্টাফ করছেন তা নির্বাচন করুন।', confirm_clear_cart:'কার্ট খালি করবেন?',
+  confirm_insufficient_stock:'"{name}"-এর মাত্র {avail}টি স্টকে আছে, কিন্তু {qty}টি বিক্রি করছেন। তবুও চালিয়ে যাবেন?',
+  inv_title:'ইনভয়েস ইতিহাস', inv_none_yet:'এখনো কোনো ইনভয়েস নেই। বিক্রয় সম্পন্ন করলে এখানে দেখা যাবে।',
+  inv_back:'← ফিরে যান', inv_print:'🖨️ প্রিন্ট', inv_print_bt:'📶 ব্লুটুথে প্রিন্ট করুন', inv_new_sale:'+ নতুন বিক্রয়',
+  inv_number_prefix:'ইনভয়েস #', inv_party_label:'পার্টি:', inv_phone_label:'ফোন:', inv_staff_label:'স্টাফ:',
+  inv_subtotal:'সাবটোটাল:', inv_discount:'ছাড়:', inv_total:'মোট:', inv_not_found:'ইনভয়েস পাওয়া যায়নি।',
+  inv_thank_you:'ধন্যবাদ!',
+  set_title:'সেটিংস', set_pharmacy_name:'ফার্মেসির নাম', set_low_stock_threshold:'কম স্টক সতর্কতার সীমা',
+  set_low_stock_hint:'এই পরিমাণ বা তার কম হলে পণ্যকে কম স্টক হিসেবে চিহ্নিত করা হবে।', set_currency:'মুদ্রার প্রতীক',
+  set_language:'ভাষা', set_staff:'স্টাফ', set_no_staff:'এখনো কোনো স্টাফ যোগ করা হয়নি।', set_add:'যোগ করুন', set_staff_name_ph:'স্টাফের নাম',
+  set_backup_restore:'ব্যাকআপ ও পুনরুদ্ধার', set_download_backup:'⬇️ ব্যাকআপ ডাউনলোড করুন', set_restore_backup:'⬆️ ব্যাকআপ পুনরুদ্ধার করুন',
+  set_backup_hint:'আপনার ডেটা অন্য ডিভাইসে নিতে (যেমন পিসি থেকে ফোনে), অথবা নিরাপত্তা কপি হিসেবে এটি ব্যবহার করুন।',
+  restore_confirm:'এটি বর্তমান সব ডেটা মুছে ব্যাকআপ দিয়ে প্রতিস্থাপন করবে। চালিয়ে যাবেন?',
+  restore_error:'ফাইলটি পড়া যায়নি — এটি সঠিক ব্যাকআপ ফাইল কিনা নিশ্চিত করুন।',
+  set_bt_title:'📶 ব্লুটুথ প্রিন্টার (বেটা)',
+  set_bt_hint:'Chrome বা Edge থেকে কিছু ব্লুটুথ থার্মাল প্রিন্টারে সরাসরি সংযুক্ত হয় (iPhone/Safari-তে কাজ করে না)। সব প্রিন্টার সমর্থিত নয়, এবং প্রিন্টারের নিজস্ব ফন্টে বাংলা ঠিকভাবে প্রিন্ট নাও হতে পারে — সাধারণ প্রিন্ট বাটনটি যেকোনো প্রিন্টারে এবং যেকোনো ভাষায় সঠিকভাবে কাজ করে।',
+  set_bt_connect:'🔗 প্রিন্টার সংযুক্ত করুন', set_bt_disconnect:'সংযোগ বিচ্ছিন্ন করুন', set_bt_connected_to:'সংযুক্ত: {name}', set_bt_not_connected:'সংযুক্ত নয়',
+  bt_not_supported:'এই ব্রাউজারে ব্লুটুথ প্রিন্টিং সমর্থিত নয়। Chrome বা Edge ব্যবহার করুন, অথবা সাধারণ প্রিন্ট বাটন ব্যবহার করুন।',
+  bt_connected_alert:'{name}-এর সাথে সংযুক্ত হয়েছে।', bt_connect_failed:'ঐ প্রিন্টারের সাথে সংযুক্ত করা যায়নি। সাধারণ প্রিন্ট বাটন ব্যবহার করে দেখুন।',
+  bt_incompatible:'"{name}" ব্রাউজার থেকে সরাসরি প্রিন্ট সমর্থন করে না। সাধারণ প্রিন্ট বাটন ব্যবহার করে দেখুন।',
+  bt_not_connected_prompt:'এখনো কোনো ব্লুটুথ প্রিন্টার সংযুক্ত নেই। এখন সংযুক্ত করবেন?',
+  bt_print_failed:'ব্লুটুথ প্রিন্টারে প্রিন্ট পাঠানো যায়নি। সাধারণ প্রিন্ট বাটন ব্যবহার করে দেখুন।',
+  bt_print_sent:'ব্লুটুথ প্রিন্টারে পাঠানো হয়েছে।'
+}
+};
+function T(){ return I18N[(DB&&DB.settings&&DB.settings.language)||'en']; }
+function tr(key, vars){
+  let s = T()[key]; if (s===undefined) s = I18N.en[key]!==undefined ? I18N.en[key] : key;
+  if (vars) for (const k in vars) s = s.split('{'+k+'}').join(vars[k]);
+  return s;
+}
+function currentLocale(){ return (DB && DB.settings.language==='bn') ? 'bn-BD' : 'en-US'; }
+function toggleLanguage(){
+  DB.settings.language = DB.settings.language==='bn' ? 'en' : 'bn';
+  saveDB().then(render);
+}
+
+/* ---------- State ---------- */
+let DB = null;
+let state = {
+  view: 'dashboard',
+  cart: [],
+  saleParty: null,
+  saleStaff: '',
+  newPartyMode: false,
+  stockSearch: '',
+  sellSearch: '',
+  partySearch: '',
+  viewingInvoiceId: null,
+};
+const STORAGE_KEY = 'pharmacy_db_v1';
+
+/* Bluetooth printer runtime handles (not persisted) */
+let btPrinterDevice = null;
+let btPrinterCharacteristic = null;
+const BT_SERVICE_UUID = '000018f0-0000-1000-8000-00805f9b34fb';
+const BT_CHAR_UUID = '00002af1-0000-1000-8000-00805f9b34fb';
+
+/* ---------- Storage (works in-chat via window.storage, falls back to localStorage when opened as a standalone file) ---------- */
+function defaultDB(){
+  return {
+    products: [],
+    parties: [],
+    staff: [],
+    invoices: [],
+    settings: { lowStock: 5, currency: '৳', nextInvoiceNo: 1001, pharmacyName: '', language: 'en' }
+  };
+}
+async function loadDB(){
+  let loaded = null;
+  if (window.storage) {
+    try {
+      const r = await window.storage.get(STORAGE_KEY, true);
+      if (r && r.value) loaded = JSON.parse(r.value);
+    } catch(e) { /* not found yet, or unavailable */ }
+  }
+  if (!loaded) {
+    try {
+      const v = localStorage.getItem(STORAGE_KEY);
+      if (v) loaded = JSON.parse(v);
+    } catch(e) {}
+  }
+  DB = loaded || defaultDB();
+  DB.products = DB.products || [];
+  DB.parties = DB.parties || [];
+  DB.staff = DB.staff || [];
+  DB.invoices = DB.invoices || [];
+  DB.settings = DB.settings || defaultDB().settings;
+  if (DB.settings.lowStock === undefined) DB.settings.lowStock = 5;
+  if (!DB.settings.currency) DB.settings.currency = '৳';
+  if (!DB.settings.nextInvoiceNo) DB.settings.nextInvoiceNo = 1001;
+  if (!DB.settings.language) DB.settings.language = 'en';
+}
+async function saveDB(){
+  const json = JSON.stringify(DB);
+  if (window.storage) {
+    try { await window.storage.set(STORAGE_KEY, json, true); } catch(e) {}
+  }
+  try { localStorage.setItem(STORAGE_KEY, json); } catch(e) {}
+}
+
+/* ---------- Utilities ---------- */
+function uid(prefix){ return (prefix||'') + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function escapeHtml(str){
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function money(n){ const v = Number(n)||0; return escapeHtml(DB.settings.currency||'৳') + v.toFixed(2); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function daysUntil(dateStr){
+  if (!dateStr) return null;
+  const d = new Date(dateStr + 'T00:00:00');
+  const now = new Date(); now.setHours(0,0,0,0);
+  return Math.round((d - now) / (1000*60*60*24));
+}
+function formatDate(dateStr){
+  if (!dateStr) return '';
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString(currentLocale(), {year:'numeric', month:'short', day:'numeric'});
+}
+
+/* ---------- Render dispatcher ---------- */
+function render(){
+  const app = document.getElementById('app');
+  let content = '';
+  switch(state.view){
+    case 'dashboard': content = renderDashboard(); break;
+    case 'sell': content = renderSell(); break;
+    case 'stock': content = renderStock(); break;
+    case 'parties': content = renderParties(); break;
+    case 'invoices': content = renderInvoices(); break;
+    case 'invoice-detail': content = renderInvoiceDetail(); break;
+    case 'settings': content = renderSettings(); break;
+    default: content = renderDashboard();
+  }
+  app.innerHTML = renderNav() + '<main class="main">' + content + '</main>';
+}
+function goTo(view){ state.view = view; render(); }
+
+function renderNav(){
+  const items = [
+    {id:'dashboard', label:tr('nav_home'), icon:'🏠'},
+    {id:'sell', label:tr('nav_sell'), icon:'🧾'},
+    {id:'stock', label:tr('nav_stock'), icon:'📦'},
+    {id:'parties', label:tr('nav_parties'), icon:'👥'},
+    {id:'invoices', label:tr('nav_history'), icon:'📜'},
+    {id:'settings', label:tr('nav_settings'), icon:'⚙️'},
+  ];
+  return `<nav class="nav no-print">
+    <div class="nav-brand">💊 ${escapeHtml(DB.settings.pharmacyName || tr('brand_default'))}</div>
+    <div class="nav-items">
+      ${items.map(i => `<button class="nav-item ${state.view===i.id?'active':''}" onclick="goTo('${i.id}')"><span class="nav-icon">${i.icon}</span><span class="nav-label">${escapeHtml(i.label)}</span></button>`).join('')}
+    </div>
+    <button class="lang-toggle" onclick="toggleLanguage()" title="${DB.settings.language==='bn'?'Switch to English':'বাংলায় দেখুন'}">${DB.settings.language==='bn' ? 'EN' : 'বাং'}</button>
+  </nav>`;
+}
+
+/* ---------- Dashboard ---------- */
+function renderDashboard(){
+  const low = DB.products.filter(p => Number(p.qty) <= Number(DB.settings.lowStock));
+  const today = todayStr();
+  const todayInvoices = DB.invoices.filter(inv => inv.date && inv.date.slice(0,10) === today);
+  const todayTotal = todayInvoices.reduce((s,inv)=>s+inv.total,0);
+  const expiryWatch = DB.products.filter(p => p.expiry && daysUntil(p.expiry) !== null && daysUntil(p.expiry) <= 90);
+
+  return `
+  <div class="page">
+    <h1>${tr('dash_title')}</h1>
+    <div class="cards">
+      <div class="card stat">
+        <div class="stat-label">${tr('dash_today_sales')}</div>
+        <div class="stat-value">${money(todayTotal)}</div>
+        <div class="stat-sub">${todayInvoices.length} ${tr('dash_invoices_suffix')}</div>
+      </div>
+      <div class="card stat ${low.length? 'stat-warning':''}">
+        <div class="stat-label">${tr('dash_low_stock')}</div>
+        <div class="stat-value">${low.length}</div>
+        <div class="stat-sub">${tr('dash_low_stock_sub',{n:DB.settings.lowStock})}</div>
+      </div>
+      <div class="card stat ${expiryWatch.length? 'stat-warning':''}">
+        <div class="stat-label">${tr('dash_expiry_watch')}</div>
+        <div class="stat-value">${expiryWatch.length}</div>
+        <div class="stat-sub">${tr('dash_expiry_sub')}</div>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <button class="btn btn-primary" onclick="goTo('sell')">${tr('dash_new_sale')}</button>
+      <button class="btn btn-secondary" onclick="goTo('stock')">${tr('dash_add_stock')}</button>
+    </div>
+    ${low.length ? `<div class="section"><h2>${tr('dash_low_stock_items')}</h2><div class="list">${low.map(p=>`<div class="list-row"><span>${escapeHtml(p.name)}</span><span class="badge badge-danger">${p.qty} ${tr('dash_left')}</span></div>`).join('')}</div></div>` : ''}
+    ${expiryWatch.length ? `<div class="section"><h2>${tr('dash_expiry_watch_items')}</h2><div class="list">${expiryWatch.map(p=>{
+      const d = daysUntil(p.expiry); const expired = d<0;
+      return `<div class="list-row"><span>${escapeHtml(p.name)}</span><span class="badge ${expired?'badge-danger':'badge-warning'}">${expired?tr('dash_expired')+' · ':''}${formatDate(p.expiry)}</span></div>`;
+    }).join('')}</div></div>` : ''}
+    ${(!DB.products.length) ? `<div class="empty">${tr('dash_no_products',{link:`<a href="#" onclick="goTo('stock');return false;">${tr('dash_stock_link')}</a>`})}</div>` : ''}
+  </div>`;
+}
+
+/* ---------- Stock ---------- */
+function filteredProducts(){
+  const q = state.stockSearch.trim().toLowerCase();
+  return DB.products.filter(p => !q || p.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function renderStock(){
+  return `
+  <div class="page">
+    <div class="page-header"><h1>${tr('stock_title')}</h1><button class="btn btn-primary" onclick="openProductForm()">${tr('stock_add_product')}</button></div>
+    <input class="search-input" type="text" placeholder="${tr('stock_search_placeholder')}" value="${escapeHtml(state.stockSearch)}" oninput="state.stockSearch=this.value; renderStockList();" />
+    <div id="stock-list">${renderStockListInner()}</div>
+    <div id="product-form-modal"></div>
+  </div>`;
+}
+function renderStockListInner(){
+  const list = filteredProducts();
+  if (!list.length) return `<div class="empty">${tr('stock_none_found')} ${state.stockSearch? tr('stock_try_different') : tr('stock_add_first')}</div>`;
+  return `<div class="stock-table">
+    ${list.map(p => {
+      const low = Number(p.qty) <= Number(DB.settings.lowStock);
+      const d = p.expiry ? daysUntil(p.expiry) : null;
+      const expClass = d!==null && d<0 ? 'text-danger' : (d!==null && d<=90 ? 'text-warning' : '');
+      return `<div class="stock-row ${low?'row-danger':''}">
+        <div class="stock-main">
+          <div class="stock-name">${escapeHtml(p.name)}</div>
+          <div class="stock-meta ${expClass}">${escapeHtml(p.category||'')}${p.category&&p.expiry?' · ':''}${p.expiry?`exp ${formatDate(p.expiry)}${d<0?' ('+tr('dash_expired')+')':''}`:''}</div>
+        </div>
+        <div class="stock-qty ${low?'text-danger':''}">${p.qty}${low?' ⚠️':''}</div>
+        <div class="stock-price">${money(p.price)}</div>
+        <div class="stock-actions">
+          <button class="icon-btn" onclick="quickRestock('${p.id}')" title="${tr('stock_add_qty')}">➕</button>
+          <button class="icon-btn" onclick="openProductForm('${p.id}')" title="${tr('stock_edit')}">✏️</button>
+          <button class="icon-btn" onclick="deleteProduct('${p.id}')" title="${tr('stock_delete')}">🗑️</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+function renderStockList(){ document.getElementById('stock-list').innerHTML = renderStockListInner(); }
+
+function openProductForm(id){
+  const p = id ? DB.products.find(x=>x.id===id) : {name:'',category:'',qty:0,price:0,cost:'',expiry:''};
+  document.getElementById('product-form-modal').innerHTML = `
+    <div class="modal-overlay no-print" onclick="if(event.target===this) closeProductForm()">
+      <div class="modal">
+        <h2>${id?tr('pf_title_edit'):tr('pf_title_add')}</h2>
+        <label>${tr('pf_name')}<input id="pf-name" type="text" value="${escapeHtml(p.name)}" /></label>
+        <label>${tr('pf_category')}<input id="pf-category" type="text" value="${escapeHtml(p.category||'')}" /></label>
+        <div class="form-row">
+          <label>${tr('pf_qty')}<input id="pf-qty" type="number" value="${p.qty}" /></label>
+          <label>${tr('pf_price')} (${escapeHtml(DB.settings.currency)})<input id="pf-price" type="number" step="0.01" value="${p.price}" /></label>
+        </div>
+        <div class="form-row">
+          <label>${tr('pf_cost')}<input id="pf-cost" type="number" step="0.01" value="${p.cost===undefined||p.cost===''?'':p.cost}" /></label>
+          <label>${tr('pf_expiry')}<input id="pf-expiry" type="date" value="${p.expiry||''}" /></label>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="closeProductForm()">${tr('pf_cancel')}</button>
+          <button class="btn btn-primary" onclick="saveProduct('${id||''}')">${tr('pf_save')}</button>
+        </div>
+      </div>
+    </div>`;
+}
+function closeProductForm(){ document.getElementById('product-form-modal').innerHTML = ''; }
+async function saveProduct(id){
+  const name = document.getElementById('pf-name').value.trim();
+  if (!name){ alert(tr('pf_name_required')); return; }
+  const qty = Number(document.getElementById('pf-qty').value)||0;
+  const price = Number(document.getElementById('pf-price').value)||0;
+  const costRaw = document.getElementById('pf-cost').value;
+  const category = document.getElementById('pf-category').value.trim();
+  const expiry = document.getElementById('pf-expiry').value;
+  const cost = costRaw ? Number(costRaw) : '';
+  if (id){
+    const p = DB.products.find(x=>x.id===id);
+    Object.assign(p, {name, category, qty, price, cost, expiry});
+  } else {
+    DB.products.push({id: uid('p_'), name, category, qty, price, cost, expiry});
+  }
+  await saveDB();
+  closeProductForm();
+  render();
+}
+function quickRestock(id){
+  const p = DB.products.find(x=>x.id===id);
+  const amt = prompt(tr('restock_prompt',{name:p.name, qty:p.qty}), '10');
+  if (amt === null) return;
+  const n = Number(amt);
+  if (!isFinite(n) || n<=0){ alert(tr('restock_invalid')); return; }
+  p.qty = Number(p.qty) + n;
+  saveDB().then(render);
+}
+function deleteProduct(id){
+  const p = DB.products.find(x=>x.id===id);
+  if (!confirm(tr('delete_product_confirm',{name:p.name}))) return;
+  DB.products = DB.products.filter(x=>x.id!==id);
+  saveDB().then(render);
+}
+
+/* ---------- Parties ---------- */
+function filteredParties(){
+  const q = state.partySearch.trim().toLowerCase();
+  return DB.parties.filter(p=>!q||p.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+}
+function renderParties(){
+  return `
+  <div class="page">
+    <div class="page-header"><h1>${tr('party_title')}</h1><button class="btn btn-primary" onclick="openPartyForm()">${tr('party_add')}</button></div>
+    <input class="search-input" type="text" placeholder="${tr('party_search_placeholder')}" value="${escapeHtml(state.partySearch)}" oninput="state.partySearch=this.value; renderPartyList();" />
+    <div id="party-list">${renderPartyListInner()}</div>
+    <div id="party-form-modal"></div>
+  </div>`;
+}
+function renderPartyListInner(){
+  const list = filteredParties();
+  if (!list.length) return `<div class="empty">${tr('party_none_found')} ${state.partySearch?tr('stock_try_different'):tr('party_add_first')}</div>`;
+  return `<div class="stock-table">${list.map(p=>`
+    <div class="stock-row">
+      <div class="stock-main"><div class="stock-name">${escapeHtml(p.name)}</div><div class="stock-meta">${escapeHtml(p.phone||'')}</div></div>
+      <div class="stock-actions">
+        <button class="icon-btn" onclick="openPartyForm('${p.id}')" title="${tr('stock_edit')}">✏️</button>
+        <button class="icon-btn" onclick="deleteParty('${p.id}')" title="${tr('stock_delete')}">🗑️</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+function renderPartyList(){ document.getElementById('party-list').innerHTML = renderPartyListInner(); }
+function openPartyForm(id){
+  const p = id ? DB.parties.find(x=>x.id===id) : {name:'',phone:''};
+  document.getElementById('party-form-modal').innerHTML = `
+    <div class="modal-overlay no-print" onclick="if(event.target===this) closePartyForm()">
+      <div class="modal">
+        <h2>${id?tr('party_edit_title'):tr('party_add_title')}</h2>
+        <label>${tr('party_name')}<input id="ptf-name" type="text" value="${escapeHtml(p.name)}" /></label>
+        <label>${tr('party_phone')}<input id="ptf-phone" type="text" value="${escapeHtml(p.phone||'')}" /></label>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="closePartyForm()">${tr('pf_cancel')}</button>
+          <button class="btn btn-primary" onclick="saveParty('${id||''}')">${tr('pf_save')}</button>
+        </div>
+      </div>
+    </div>`;
+}
+function closePartyForm(){ document.getElementById('party-form-modal').innerHTML=''; }
+async function saveParty(id){
+  const name = document.getElementById('ptf-name').value.trim();
+  const phone = document.getElementById('ptf-phone').value.trim();
+  if (!name){ alert(tr('party_name_required')); return; }
+  if (id){ const p = DB.parties.find(x=>x.id===id); Object.assign(p,{name,phone}); }
+  else { DB.parties.push({id:uid('pt_'), name, phone}); }
+  await saveDB();
+  closePartyForm();
+  render();
+}
+function deleteParty(id){
+  const p = DB.parties.find(x=>x.id===id);
+  if (!confirm(tr('delete_party_confirm',{name:p.name}))) return;
+  DB.parties = DB.parties.filter(x=>x.id!==id);
+  saveDB().then(render);
+}
+
+/* ---------- Sell / POS ---------- */
+function renderSell(){
+  return `
+  <div class="page">
+    <h1>${tr('sell_title')}</h1>
+    <div class="sell-grid">
+      <div class="sell-left">
+        <div class="card">
+          <h2>${tr('sell_party')}</h2>
+          <div id="party-picker">${renderPartyPicker()}</div>
+        </div>
+        <div class="card">
+          <h2>${tr('sell_staff')}</h2>
+          <select id="sale-staff" onchange="state.saleStaff=this.value">
+            <option value="">${tr('sell_select_staff')}</option>
+            ${DB.staff.map(s=>`<option value="${escapeHtml(s.name)}" ${state.saleStaff===s.name?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}
+          </select>
+          ${!DB.staff.length ? `<div class="hint">${tr('sell_no_staff_hint')}</div>` : ''}
+        </div>
+        <div class="card">
+          <h2>${tr('sell_add_items')}</h2>
+          <input class="search-input" type="text" placeholder="${tr('sell_search_placeholder')}" value="${escapeHtml(state.sellSearch)}" oninput="state.sellSearch=this.value; renderSellSearch();" />
+          <div id="sell-search-results">${renderSellSearchResults()}</div>
+        </div>
+      </div>
+      <div class="sell-right">
+        <div class="card">
+          <h2>${tr('sell_cart')}</h2>
+          <div id="cart-table">${renderCartTable()}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function renderPartyPicker(){
+  if (state.newPartyMode){
+    return `<div class="form-row">
+      <input id="np-name" type="text" placeholder="${tr('sell_party_name_ph')}" />
+      <input id="np-phone" type="text" placeholder="${tr('sell_phone_ph')}" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="state.newPartyMode=false; document.getElementById('party-picker').innerHTML=renderPartyPicker();">${tr('pf_cancel')}</button>
+      <button class="btn btn-primary" onclick="saveNewPartyInline()">${tr('sell_save_select')}</button>
+    </div>`;
+  }
+  return `<select id="sale-party" onchange="selectPartyForSale(this.value)">
+      <option value="">${tr('sell_walkin')}</option>
+      ${DB.parties.map(pt=>`<option value="${pt.id}" ${state.saleParty&&state.saleParty.id===pt.id?'selected':''}>${escapeHtml(pt.name)}${pt.phone?` (${escapeHtml(pt.phone)})`:''}</option>`).join('')}
+    </select>
+    <button class="btn-link" onclick="state.newPartyMode=true; document.getElementById('party-picker').innerHTML=renderPartyPicker();">${tr('sell_new_party')}</button>`;
+}
+function selectPartyForSale(id){ state.saleParty = DB.parties.find(p=>p.id===id) || null; }
+async function saveNewPartyInline(){
+  const name = document.getElementById('np-name').value.trim();
+  const phone = document.getElementById('np-phone').value.trim();
+  if (!name){ alert(tr('alert_party_name_required')); return; }
+  const party = {id: uid('pt_'), name, phone};
+  DB.parties.push(party);
+  state.saleParty = party;
+  state.newPartyMode = false;
+  await saveDB();
+  document.getElementById('party-picker').innerHTML = renderPartyPicker();
+}
+function renderSellSearchResults(){
+  const q = state.sellSearch.trim().toLowerCase();
+  if (!q) return '';
+  const matches = DB.products.filter(p=>p.name.toLowerCase().includes(q)).slice(0,8);
+  if (!matches.length) return `<div class="empty-sm">${tr('sell_no_match')}</div>`;
+  return `<div class="search-results">
+    ${matches.map(p=>`<div class="search-result-row" onclick="addToCart('${p.id}')">
+      <span>${escapeHtml(p.name)}</span>
+      <span style="color:var(--text-light);white-space:nowrap;">${p.qty} ${tr('sell_in_stock')} · ${money(p.price)}</span>
+    </div>`).join('')}
+  </div>`;
+}
+function renderSellSearch(){ document.getElementById('sell-search-results').innerHTML = renderSellSearchResults(); }
+function addToCart(productId){
+  const p = DB.products.find(x=>x.id===productId);
+  if (!p) return;
+  const existing = state.cart.find(c=>c.productId===productId);
+  if (existing) existing.qty += 1;
+  else state.cart.push({productId, name:p.name, price:p.price, qty:1, discountPct:0});
+  state.sellSearch = '';
+  render();
+}
+function renderCartTable(){
+  if (!state.cart.length) return `<div class="empty-sm">${tr('sell_cart_empty')}</div>`;
+  const subtotal = state.cart.reduce((s,c)=>s+c.qty*c.price,0);
+  const discountTotal = state.cart.reduce((s,c)=>s+c.qty*c.price*(c.discountPct/100),0);
+  const grandTotal = subtotal - discountTotal;
+  return `
+    <div class="cart-header"><div>${tr('cart_col_item')}</div><div>${tr('cart_col_qty')}</div><div>${tr('cart_col_price')}</div><div>${tr('cart_col_disc')}</div><div>${tr('cart_col_total')}</div><div></div></div>
+    ${state.cart.map((c,i)=>`
+      <div class="cart-row">
+        <div class="cart-name" title="${escapeHtml(c.name)}">${escapeHtml(c.name)}</div>
+        <input class="cart-qty" type="number" min="1" value="${c.qty}" onchange="updateCartQty(${i}, this.value)" />
+        <div class="cart-price">${money(c.price)}</div>
+        <input class="cart-disc" type="number" min="0" max="100" value="${c.discountPct}" onchange="updateCartDiscount(${i}, this.value)" />
+        <div class="cart-line-total">${money(c.qty*c.price*(1-c.discountPct/100))}</div>
+        <button class="icon-btn" onclick="removeFromCart(${i})" title="✕">✕</button>
+      </div>`).join('')}
+    <div class="cart-totals">
+      <div>${tr('inv_subtotal')} ${money(subtotal)}</div>
+      <div>${tr('inv_discount')} -${money(discountTotal)}</div>
+      <div class="cart-grand">${tr('inv_total')} ${money(grandTotal)}</div>
+    </div>
+    <div class="cart-footer">
+      <button class="btn-link" onclick="if(confirm(tr('confirm_clear_cart'))){state.cart=[];document.getElementById('cart-table').innerHTML=renderCartTable();}">${tr('sell_clear_cart')}</button>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="finalizeSale()">${tr('sell_finalize')}</button>
+  `;
+}
+function updateCartQty(i, val){
+  const n = Number(val);
+  state.cart[i].qty = (isFinite(n)&&n>0) ? n : 1;
+  document.getElementById('cart-table').innerHTML = renderCartTable();
+}
+function updateCartDiscount(i, val){
+  let n = Number(val);
+  if (!isFinite(n)||n<0) n=0; if (n>100) n=100;
+  state.cart[i].discountPct = n;
+  document.getElementById('cart-table').innerHTML = renderCartTable();
+}
+function removeFromCart(i){
+  state.cart.splice(i,1);
+  document.getElementById('cart-table').innerHTML = renderCartTable();
+}
+async function finalizeSale(){
+  if (!state.cart.length){ alert(tr('alert_cart_empty')); return; }
+  if (!state.saleStaff){ alert(tr('alert_select_staff')); return; }
+  for (const c of state.cart){
+    const p = DB.products.find(x=>x.id===c.productId);
+    if (p && c.qty > Number(p.qty)){
+      const ok = confirm(tr('confirm_insufficient_stock',{avail:p.qty, name:p.name, qty:c.qty}));
+      if (!ok) return;
+    }
+  }
+  const subtotal = state.cart.reduce((s,c)=>s+c.qty*c.price,0);
+  const discountTotal = state.cart.reduce((s,c)=>s+c.qty*c.price*(c.discountPct/100),0);
+  const total = subtotal - discountTotal;
+  const invoice = {
+    id: uid('inv_'),
+    number: DB.settings.nextInvoiceNo,
+    date: new Date().toISOString(),
+    partyName: state.saleParty ? state.saleParty.name : 'Walk-in',
+    partyPhone: state.saleParty ? state.saleParty.phone : '',
+    staffName: state.saleStaff,
+    items: state.cart.map(c=>({...c, lineTotal: c.qty*c.price*(1-c.discountPct/100)})),
+    subtotal, discountTotal, total
+  };
+  DB.invoices.push(invoice);
+  DB.settings.nextInvoiceNo += 1;
+  state.cart.forEach(c=>{
+    const p = DB.products.find(x=>x.id===c.productId);
+    if (p) p.qty = Math.max(0, Number(p.qty) - c.qty);
+  });
+  await saveDB();
+  state.cart = [];
+  state.saleParty = null;
+  state.saleStaff = '';
+  state.viewingInvoiceId = invoice.id;
+  state.view = 'invoice-detail';
+  render();
+}
+
+/* ---------- Invoices ---------- */
+function renderInvoices(){
+  const list = [...DB.invoices].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  return `
+  <div class="page">
+    <h1>${tr('inv_title')}</h1>
+    ${!list.length ? `<div class="empty">${tr('inv_none_yet')}</div>` : `
+    <div class="list">
+      ${list.map(inv=>`<div class="list-row clickable" onclick="viewInvoice('${inv.id}')">
+        <div>
+          <div class="stock-name">#${inv.number} · ${escapeHtml(inv.partyName)}</div>
+          <div class="stock-meta">${new Date(inv.date).toLocaleString(currentLocale())} · ${escapeHtml(inv.staffName)}</div>
+        </div>
+        <div class="stock-price">${money(inv.total)}</div>
+      </div>`).join('')}
+    </div>`}
+  </div>`;
+}
+function viewInvoice(id){ state.viewingInvoiceId = id; state.view = 'invoice-detail'; render(); }
+function renderInvoiceDetail(){
+  const inv = DB.invoices.find(i=>i.id===state.viewingInvoiceId);
+  if (!inv) return `<div class="page"><p>${tr('inv_not_found')}</p><button class="btn btn-secondary" onclick="goTo('invoices')">${tr('inv_back')}</button></div>`;
+  return `
+  <div class="page">
+    <div class="no-print page-header">
+      <button class="btn-link" onclick="goTo('invoices')">${tr('inv_back')}</button>
+      <div class="invoice-actions">
+        <button class="btn btn-secondary" onclick="window.print()">${tr('inv_print')}</button>
+        <button class="btn btn-secondary" onclick="printViaBluetooth('${inv.id}')">${tr('inv_print_bt')}</button>
+        <button class="btn btn-primary" onclick="goTo('sell')">${tr('inv_new_sale')}</button>
+      </div>
+    </div>
+    <div class="invoice-print">
+      <div class="invoice-header">
+        <h2>💊 ${escapeHtml(DB.settings.pharmacyName||'Pharmacy')}</h2>
+        <div>${tr('inv_number_prefix')}${inv.number}</div>
+        <div>${new Date(inv.date).toLocaleString(currentLocale())}</div>
+      </div>
+      <div class="invoice-party">
+        <div><strong>${tr('inv_party_label')}</strong> ${escapeHtml(inv.partyName)}</div>
+        ${inv.partyPhone?`<div><strong>${tr('inv_phone_label')}</strong> ${escapeHtml(inv.partyPhone)}</div>`:''}
+        <div><strong>${tr('inv_staff_label')}</strong> ${escapeHtml(inv.staffName)}</div>
+      </div>
+      <table class="invoice-table">
+        <thead><tr><th>${tr('cart_col_item')}</th><th>${tr('cart_col_qty')}</th><th>${tr('cart_col_price')}</th><th>${tr('cart_col_disc')}</th><th>${tr('cart_col_total')}</th></tr></thead>
+        <tbody>
+          ${inv.items.map(it=>`<tr><td>${escapeHtml(it.name)}</td><td>${it.qty}</td><td>${money(it.price)}</td><td>${it.discountPct}%</td><td>${money(it.lineTotal)}</td></tr>`).join('')}
+        </tbody>
+      </table>
+      <div class="invoice-totals">
+        <div>${tr('inv_subtotal')} ${money(inv.subtotal)}</div>
+        <div>${tr('inv_discount')} -${money(inv.discountTotal)}</div>
+        <div class="invoice-grand">${tr('inv_total')} ${money(inv.total)}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Bluetooth printing ---------- */
+function btStatusHtml(){
+  const on = !!btPrinterCharacteristic;
+  const label = on ? tr('set_bt_connected_to',{name: (btPrinterDevice&&btPrinterDevice.name)||'Printer'}) : tr('set_bt_not_connected');
+  return `<span class="bt-status"><span class="bt-dot ${on?'on':''}"></span>${escapeHtml(label)}</span>`;
+}
+async function connectBluetoothPrinter(){
+  if (!navigator.bluetooth){ alert(tr('bt_not_supported')); return; }
+  try {
+    const device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [BT_SERVICE_UUID]
+    });
+    const server = await device.gatt.connect();
+    let service, characteristic;
+    try {
+      service = await server.getPrimaryService(BT_SERVICE_UUID);
+      characteristic = await service.getCharacteristic(BT_CHAR_UUID);
+    } catch(e){
+      alert(tr('bt_incompatible',{name: device.name || 'Printer'}));
+      return;
+    }
+    btPrinterDevice = device;
+    btPrinterCharacteristic = characteristic;
+    device.addEventListener('gattserverdisconnected', ()=>{ btPrinterDevice=null; btPrinterCharacteristic=null; if(state.view==='settings') render(); });
+    alert(tr('bt_connected_alert',{name: device.name || 'Printer'}));
+    if (state.view==='settings') render();
+  } catch(err){
+    if (err && err.name !== 'NotFoundError') alert(tr('bt_connect_failed'));
+  }
+}
+function disconnectBluetoothPrinter(){
+  try { if (btPrinterDevice && btPrinterDevice.gatt && btPrinterDevice.gatt.connected) btPrinterDevice.gatt.disconnect(); } catch(e){}
+  btPrinterDevice = null; btPrinterCharacteristic = null;
+  if (state.view==='settings') render();
+}
+function receiptCenter(s, w){ s=String(s); if (s.length>=w) return s.slice(0,w); const pad=Math.floor((w-s.length)/2); return ' '.repeat(pad)+s; }
+function receiptJustify(l, r, w){ l=String(l); r=String(r); if (l.length+r.length>=w) return (l+' '+r).slice(0,w); return l+' '.repeat(w-l.length-r.length)+r; }
+function buildReceiptText(inv){
+  const W = 32; const cur = DB.settings.currency||'';
+  const fmt = n => cur + Number(n).toFixed(2);
+  let lines = [];
+  lines.push(receiptCenter(DB.settings.pharmacyName || 'PHARMACY', W));
+  lines.push(receiptCenter('Invoice #'+inv.number, W));
+  lines.push(receiptCenter(new Date(inv.date).toLocaleString('en-US'), W));
+  lines.push('-'.repeat(W));
+  lines.push('Party: '+inv.partyName);
+  if (inv.partyPhone) lines.push('Phone: '+inv.partyPhone);
+  lines.push('Staff: '+inv.staffName);
+  lines.push('-'.repeat(W));
+  inv.items.forEach(it=>{
+    lines.push(it.name);
+    const left = it.qty+' x '+fmt(it.price)+(it.discountPct?' -'+it.discountPct+'%':'');
+    lines.push(receiptJustify(left, fmt(it.lineTotal), W));
+  });
+  lines.push('-'.repeat(W));
+  lines.push(receiptJustify('Subtotal', fmt(inv.subtotal), W));
+  lines.push(receiptJustify('Discount', '-'+fmt(inv.discountTotal), W));
+  lines.push(receiptJustify('TOTAL', fmt(inv.total), W));
+  lines.push('-'.repeat(W));
+  lines.push(receiptCenter('Thank you!', W));
+  return lines.join('\n') + '\n\n\n\n';
+}
+async function printViaBluetooth(invoiceId){
+  const inv = DB.invoices.find(i=>i.id===invoiceId);
+  if (!inv) return;
+  if (!btPrinterCharacteristic){
+    const proceed = confirm(tr('bt_not_connected_prompt'));
+    if (proceed) await connectBluetoothPrinter();
+    if (!btPrinterCharacteristic) return;
+  }
+  try {
+    const text = buildReceiptText(inv);
+    const body = new TextEncoder().encode(text);
+    const init = new Uint8Array([0x1B,0x40]);
+    const full = new Uint8Array(init.length + body.length);
+    full.set(init,0); full.set(body, init.length);
+    const CHUNK = 100;
+    for (let i=0;i<full.length;i+=CHUNK){
+      await btPrinterCharacteristic.writeValue(full.slice(i, i+CHUNK));
+      await new Promise(r=>setTimeout(r, 40));
+    }
+  } catch(err){
+    alert(tr('bt_print_failed'));
+  }
+}
+
+/* ---------- Settings ---------- */
+function renderSettings(){
+  return `
+  <div class="page">
+    <h1>${tr('set_title')}</h1>
+    <div class="card">
+      <h2>${tr('set_pharmacy_name')}</h2>
+      <input type="text" value="${escapeHtml(DB.settings.pharmacyName||'')}" placeholder="e.g. City Pharmacy" onchange="updateSetting('pharmacyName', this.value)" />
+    </div>
+    <div class="card">
+      <h2>${tr('set_language')}</h2>
+      <select onchange="updateSetting('language', this.value)">
+        <option value="en" ${DB.settings.language!=='bn'?'selected':''}>English</option>
+        <option value="bn" ${DB.settings.language==='bn'?'selected':''}>বাংলা</option>
+      </select>
+    </div>
+    <div class="card">
+      <h2>${tr('set_low_stock_threshold')}</h2>
+      <input type="number" min="0" value="${DB.settings.lowStock}" onchange="updateSetting('lowStock', Number(this.value))" />
+      <div class="hint">${tr('set_low_stock_hint')}</div>
+    </div>
+    <div class="card">
+      <h2>${tr('set_currency')}</h2>
+      <input type="text" value="${escapeHtml(DB.settings.currency)}" onchange="updateSetting('currency', this.value)" />
+    </div>
+    <div class="card">
+      <h2>${tr('set_staff')}</h2>
+      <div class="list">${DB.staff.length ? DB.staff.map(s=>`<div class="list-row"><span>${escapeHtml(s.name)}</span><button class="icon-btn" onclick="removeStaff('${s.id}')" title="${tr('stock_delete')}">🗑️</button></div>`).join('') : `<div class="empty-sm">${tr('set_no_staff')}</div>`}</div>
+      <div class="form-row" style="margin-top:10px;">
+        <input id="new-staff-name" type="text" placeholder="${tr('set_staff_name_ph')}" onkeydown="if(event.key==='Enter')addStaff();" />
+        <button class="btn btn-primary" onclick="addStaff()">${tr('set_add')}</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>${tr('set_bt_title')}</h2>
+      ${btStatusHtml()}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+        <button class="btn btn-secondary" onclick="connectBluetoothPrinter()">${tr('set_bt_connect')}</button>
+        ${btPrinterCharacteristic ? `<button class="btn btn-secondary" onclick="disconnectBluetoothPrinter()">${tr('set_bt_disconnect')}</button>` : ''}
+      </div>
+      <div class="hint">${tr('set_bt_hint')}</div>
+    </div>
+    <div class="card">
+      <h2>${tr('set_backup_restore')}</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-secondary" onclick="downloadBackup()">${tr('set_download_backup')}</button>
+        <label class="btn btn-secondary file-btn">${tr('set_restore_backup')}<input type="file" accept="application/json" onchange="handleRestoreFile(event)" style="display:none" /></label>
+      </div>
+      <div class="hint">${tr('set_backup_hint')}</div>
+    </div>
+  </div>`;
+}
+function updateSetting(key, value){ DB.settings[key] = value; saveDB().then(render); }
+function addStaff(){
+  const input = document.getElementById('new-staff-name');
+  const name = input.value.trim();
+  if (!name) return;
+  DB.staff.push({id: uid('s_'), name});
+  input.value = '';
+  saveDB().then(render);
+}
+function removeStaff(id){
+  DB.staff = DB.staff.filter(x=>x.id!==id);
+  saveDB().then(render);
+}
+function downloadBackup(){
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pharmacy-backup-${todayStr()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+function handleRestoreFile(event){
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!confirm(tr('restore_confirm'))) return;
+      DB = data;
+      DB.products = DB.products || [];
+      DB.parties = DB.parties || [];
+      DB.staff = DB.staff || [];
+      DB.invoices = DB.invoices || [];
+      DB.settings = DB.settings || defaultDB().settings;
+      if (!DB.settings.language) DB.settings.language = 'en';
+      await saveDB();
+      render();
+    } catch(err){
+      alert(tr('restore_error'));
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ---------- Init ---------- */
+async function init(){
+  await loadDB();
+  render();
+}
+init();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(()=>{ /* fine when opened as a local file */ });
+  });
+}
+</script>
+</body>
+</html>
